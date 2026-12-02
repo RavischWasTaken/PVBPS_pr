@@ -256,6 +256,23 @@ def _poll_worker_safely(manager: WorkerManager, logger: logging.Logger) -> None:
     except Exception as exc:  # noqa: BLE001
         logger.exception("Chyba při čtení výsledků z worker fronty: %s", exc)
 
+def _stop_workers_safely(manager, logger: logging.Logger) -> None:
+    """Ukončí všechny workery a pošle skeneru signál k dokončení a úklidu.
+
+    Args:
+        manager: ``WorkerManager`` se spuštěnými workery.
+        logger: Aplikační logger pro záznam úklidu i jeho selhání.
+    """
+    # Workery zpravidla stihnou doběhnout samy; strop je jen proti zamrzlému
+    # oknu při odchodu (skener dostane signál a sám si stav uklidí).
+    try:
+        manager.stop_all()
+    except Exception as exc:  # noqa: BLE001 - úklid nesmí vrátit pád hry
+        # I když se úklid nepovede, okno se musí zavřít.
+        logger.exception("Úklid workerů selhal: %s", exc)
+        return
+    # Pozitivní záznam, že úklid proběhl, usnadní ladění pozdějšího ukončení.
+    logger.info("Workery ukončeny, skener dostal signál k úklidu.")
 
 def main() -> int:
     """Spustí aplikaci Toboggan Jump včetně background worker vrstvy.
@@ -340,7 +357,7 @@ def main() -> int:
         logger.info("Aplikace přerušena signálem KeyboardInterrupt.")
     finally:
         logger.info("Ukončuji background workery a zavírám okno.")
-        worker_manager.stop_all()
+        _stop_workers_safely(worker_manager, logger)
         pygame_mod.quit()
 
     return 0
