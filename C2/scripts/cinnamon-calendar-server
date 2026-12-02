@@ -1,0 +1,6 @@
+#!/bin/sh
+
+export GI_TYPELIB_PATH="/usr/lib/x86_64-linux-gnu/cinnamon:/usr/lib/x86_64-linux-gnu/muffin"
+export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu/cinnamon:/usr/lib/x86_64-linux-gnu/muffin"
+
+exec /usr/libexec/cinnamon/cinnamon-calendar-server.py $@
