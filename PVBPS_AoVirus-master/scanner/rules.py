@@ -117,7 +117,7 @@ PEM_HEADER: Final[re.Pattern[str]] = re.compile(
 
 # Dvojice klíč=hodnota pro hesla. Mezery kolem ``=`` nebo ``:``, citace nebo ne.
 PASSWORD_KV: Final[re.Pattern[str]] = re.compile(
-    r"""(?:password|passwd|pwd|heslo|passphrase|pass)\s*:?=\s*"""
+    r"""(?:password|passwd|pwd|heslo|passphrase|pass)"?\s*[:=]\s*"""
     r"""(?:"([^"\n]{3,})"|'([^'\n]{3,})'|([^\s;,'"#]{3,}))"""
 )
 
@@ -128,8 +128,9 @@ SHADOW_LINE: Final[re.Pattern[str]] = re.compile(
 
 # API klíče a tokeny přiřazené ke klíči
 API_KEY_KV: Final[re.Pattern[str]] = re.compile(
-    r"""(?:api[_-]?key|apikey|client[_-]?secret|access[_-]?token|refresh[_-]?token|api[_-]?secret)"""
-    r"""\s*:?=\s*(?:"([^"\n]{6,})"|'([^'\n]{6,})'|([^\s;,'"#]{6,}))"""
+    r"""(?:api[_-]?key|apikey|client[_-]?secret|access[_-]?token|refresh[_-]?token|"""
+    r"""api[_-]?secret|api[_-]?token)"?"""
+    r"""\s*[:=]\s*(?:"([^"\n]{6,})"|'([^'\n]{6,})'|([^\s;,'"#]{6,}))"""
 )
 
 # JWT: tři base64url části oddělené tečkami, první začíná ``eyJ``

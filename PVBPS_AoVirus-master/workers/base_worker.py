@@ -365,6 +365,14 @@ def create_default_manager(use_real_worker: bool | None = None) -> WorkerManager
 
     use_real = config.USE_REAL_WORKER if use_real_worker is None else use_real_worker
     if use_real:
+        # Opožděný import: `workers.real_worker` importuje tento modul
+        # (`BaseWorker`), takže import na úrovni souboru by vytvořil cyklus.
+        from workers.real_worker import RealWorker
+
+        manager.register(
+            "real",
+            lambda q, out_dir: RealWorker(result_queue=q, output_dir=out_dir),
+        )
         worker = manager.activate("real")
         if worker is None:
             logger.warning(
