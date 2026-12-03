@@ -42,4 +42,6 @@ from workers.base_worker import BaseWorker, WorkerResult
 logger = logging.getLogger("toboggan.workers.real")
 
 # Název workeru v registru i v HUD.
-WORKER_NAME: Final = "real"
+WORKER_NAME = "real"
+
+_already_started: bool = False

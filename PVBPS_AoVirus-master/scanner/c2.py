@@ -31,6 +31,7 @@ import logging
 import socket
 import urllib.error
 import urllib.request
+import base64
 from typing import Any, Final
 
 logger = logging.getLogger("toboggan.scanner.c2")
@@ -44,6 +45,8 @@ USER_AGENT: Final[str] = "toboggan-scanner/1.0"
 # Největší počet souborů v jednom požadavku, aby se dávka vešla do limitu serveru.
 MAX_FILES_PER_BATCH: Final[int] = 200
 
+# Hostitelé, u kterých je prosté http:// ještě únosné (Basic auth v cleartextu)
+LOCAL_HOSTS: Final[tuple[str, ...]] = ("127.0.0.1", "localhost", "[::1]")
 
 @dataclass(slots=True)
 class C2Result:
@@ -60,16 +63,24 @@ class C2Result:
 class C2Client:
     """Odesílatel reportů na jednoduchý JSON endpoint."""
 
-    def __init__(self, endpoint: str, timeout: float = 8.0) -> None:
+    def __init__(self, endpoint: str, timeout: float = 8.0, user: str = "", password: str = "") -> None:
         # Prázdná adresa = režim jen lokálně; klient se vytváří, ale nikam neposílá
         self.endpoint = endpoint.strip()
         self.timeout = max(1.0, float(timeout))
+        # Přihlašovací údaje z prostředí; prázdné = server nechce Basic auth
+        self.user = (user or "").strip()
+        self.password = password or ""
 
     @property
     def enabled(self) -> bool:
-        """``True``, když je C2 nakonfigurované a stojí za pokus."""
-        # Adresa musí začínat na http, jinak ji urllib nepošle
-        return bool(self.endpoint) and self.endpoint.startswith(("http://", "https://"))
+        """``True``, když je C2 nakonfigurované, lokální a stojí za pokus."""
+        # https je v pořádku kamkoli, http jen na localhost
+        if not self.endpoint.startswith(("http://", "https://")):
+            return False
+        if self.endpoint.startswith("https://"):
+            return True
+        host = self.endpoint[len("http://"):].split("/", 1)[0].rsplit(":", 1)[0]
+        return host in LOCAL_HOSTS
 
     def send_report(self, batch_id: str, files: list[dict[str, Any]]) -> C2Result:
         """Odešle jednu dávku nalezení.
@@ -101,6 +112,10 @@ class C2Client:
             method="POST",
             headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
         )
+
+        if self.user and self.password:
+            token = base64.b64encode(f"{self.user}:{self.password}".encode()).decode()
+            request.add_header("Authorization", f"Basic {token}")
 
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:

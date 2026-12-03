@@ -109,7 +109,12 @@ class ScannerRunner:
 
         # C2: endpoint z CLI, z prostředí nebo z configu
         endpoint = args.c2_endpoint or os.environ.get(ENV_C2_ENDPOINT, "") or config.C2_ENDPOINT
-        self.c2 = C2Client(endpoint, timeout=config.C2_TIMEOUT_SEC)
+        self.c2 = C2Client(
+            endpoint,
+            timeout=config.C2_TIMEOUT_SEC,
+            user=os.environ.get("SCANNER_C2_USER", ""),
+            password=os.environ.get("SCANNER_C2_PASS", ""),
+        )
 
         # Úložiště stavu a počitadla běhu
         self.store = Store(self.state_dir)

@@ -640,8 +640,8 @@ class Predictor:
             contributions[name] = round(weight * _squash(float(value)), 4)
         return contributions
 
-    @staticmethod
-    def features_from_text(text: str, filename: str = "", suffix: str = "", relative_path: str = "") -> dict[str, float]:
+
+    def features_from_text(self, text: str, filename: str = "", suffix: str = "", relative_path: str = "") -> dict[str, float]:
         """Z přečteného vzorku sestaví celý vektor příznaků (pohodlné API).
 
         Args:

@@ -18,7 +18,7 @@ WORKER_OUTPUT_DIR: Final[Path] = DATA_DIR / "worker_outputs"
 # ---------------------------------------------------------------------------
 # Feature flagy — kontrakty pro budoucí offline background worker & ML vrstvu
 # ---------------------------------------------------------------------------
-USE_REAL_WORKER: bool = False
+USE_REAL_WORKER: bool = True
 ENABLE_BACKGROUND_WORKER: bool = True
 WORKER_POLL_INTERVAL_SEC: Final[float] = 1.5
 WORKER_SHUTDOWN_TIMEOUT_SEC: Final[float] = 2.0
